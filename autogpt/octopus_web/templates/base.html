@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Octopus Energy{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <h1>Octopus Energy Viewer</h1>
+    {% if account_number %}
+      <div class="account">
+        <span>{{ account_number }}</span>
+        <form method="post" action="{{ url_for('logout') }}">
+          <button type="submit" class="link">Log out</button>
+        </form>
+      </div>
+    {% endif %}
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -93,15 +93,40 @@ class OctopusEnergyClient:
         period_from: Optional[str] = None,
         period_to: Optional[str] = None,
         page_size: int = 100,
+        group_by: Optional[str] = None,
     ) -> dict:
         params: dict[str, Any] = {"page_size": page_size}
         if period_from:
             params["period_from"] = period_from
         if period_to:
             params["period_to"] = period_to
+        if group_by:
+            params["group_by"] = group_by
         return self._request(
             "GET",
             f"/electricity-meter-points/{mpan}/meters/{serial_number}/consumption/",
+            params=params,
+        )
+
+    def get_gas_consumption(
+        self,
+        mprn: str,
+        serial_number: str,
+        period_from: Optional[str] = None,
+        period_to: Optional[str] = None,
+        page_size: int = 100,
+        group_by: Optional[str] = None,
+    ) -> dict:
+        params: dict[str, Any] = {"page_size": page_size}
+        if period_from:
+            params["period_from"] = period_from
+        if period_to:
+            params["period_to"] = period_to
+        if group_by:
+            params["group_by"] = group_by
+        return self._request(
+            "GET",
+            f"/gas-meter-points/{mprn}/meters/{serial_number}/consumption/",
             params=params,
         )
 

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Octopus Energy{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="controls">
+    <label>
+      Meter
+      <select id="meter-select"></select>
+    </label>
+    <button id="refresh-btn">Refresh</button>
+    <span id="status"></span>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Last 24 hours (half-hourly)</h2>
+  <canvas id="intraday-chart" height="120"></canvas>
+</section>
+
+<section class="card">
+  <h2>Last 30 days (daily total, kWh)</h2>
+  <canvas id="daily-chart" height="120"></canvas>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% endblock %}

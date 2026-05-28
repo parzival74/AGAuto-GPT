@@ -20,6 +20,7 @@ webdriver-manager
 jsonschema
 tweepy
 click
+flask>=2.3
 
 ##Dev
 coverage
