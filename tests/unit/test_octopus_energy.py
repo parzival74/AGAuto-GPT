@@ -21,12 +21,10 @@ def _mock_response(status_code: int, json_body: dict | None = None) -> MagicMock
     return resp
 
 
-def test_missing_api_key_raises():
-    with patch("autogpt.commands.octopus_energy.Config") as cfg_cls:
-        cfg_cls.return_value.octopus_api_key = None
-        cfg_cls.return_value.octopus_account_number = "A-AAAA1111"
-        with pytest.raises(OctopusEnergyError, match="API key is not set"):
-            OctopusEnergyClient()
+def test_missing_api_key_raises(monkeypatch):
+    monkeypatch.delenv("OCTOPUS_API_KEY", raising=False)
+    with pytest.raises(OctopusEnergyError, match="API key is not set"):
+        OctopusEnergyClient()
 
 
 def test_missing_account_number_raises_on_login():
@@ -60,27 +58,25 @@ def test_login_401_raises_auth_error():
             client.login()
 
 
-def test_login_helper_returns_status_string():
+def test_login_helper_returns_status_string(monkeypatch):
+    monkeypatch.setenv("OCTOPUS_API_KEY", "sk_test")
+    monkeypatch.setenv("OCTOPUS_ACCOUNT_NUMBER", "A-AAAA1111")
     payload = {"number": "A-AAAA1111", "properties": [{"id": 1}, {"id": 2}]}
-    with patch("autogpt.commands.octopus_energy.Config") as cfg_cls:
-        cfg_cls.return_value.octopus_api_key = "sk_test"
-        cfg_cls.return_value.octopus_account_number = "A-AAAA1111"
-        with patch(
-            "autogpt.commands.octopus_energy.requests.request",
-            return_value=_mock_response(200, payload),
-        ):
-            msg = login()
+    with patch(
+        "autogpt.commands.octopus_energy.requests.request",
+        return_value=_mock_response(200, payload),
+    ):
+        msg = login()
     assert "A-AAAA1111" in msg
     assert "2 property" in msg
 
 
-def test_login_helper_reports_network_error():
-    with patch("autogpt.commands.octopus_energy.Config") as cfg_cls:
-        cfg_cls.return_value.octopus_api_key = "sk_test"
-        cfg_cls.return_value.octopus_account_number = "A-AAAA1111"
-        with patch(
-            "autogpt.commands.octopus_energy.requests.request",
-            side_effect=requests.ConnectionError("boom"),
-        ):
-            msg = login()
+def test_login_helper_reports_network_error(monkeypatch):
+    monkeypatch.setenv("OCTOPUS_API_KEY", "sk_test")
+    monkeypatch.setenv("OCTOPUS_ACCOUNT_NUMBER", "A-AAAA1111")
+    with patch(
+        "autogpt.commands.octopus_energy.requests.request",
+        side_effect=requests.ConnectionError("boom"),
+    ):
+        msg = login()
     assert msg.startswith("Octopus Energy login failed: network error")

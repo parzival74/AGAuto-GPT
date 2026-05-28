@@ -10,12 +10,11 @@ API key reference: https://developer.octopus.energy/rest/guides/api-basics
 """
 from __future__ import annotations
 
+import os
 from typing import Any, Optional
 
 import requests
 from requests.auth import HTTPBasicAuth
-
-from autogpt.config import Config
 
 OCTOPUS_API_BASE_URL = "https://api.octopus.energy/v1"
 DEFAULT_TIMEOUT = 30
@@ -35,9 +34,8 @@ class OctopusEnergyClient:
         base_url: str = OCTOPUS_API_BASE_URL,
         timeout: int = DEFAULT_TIMEOUT,
     ) -> None:
-        cfg = Config()
-        self.api_key = api_key or cfg.octopus_api_key
-        self.account_number = account_number or cfg.octopus_account_number
+        self.api_key = api_key or os.getenv("OCTOPUS_API_KEY")
+        self.account_number = account_number or os.getenv("OCTOPUS_ACCOUNT_NUMBER")
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
 

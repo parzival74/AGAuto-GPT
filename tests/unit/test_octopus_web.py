@@ -8,7 +8,19 @@ from autogpt.octopus_web.app import _meter_points_from_account, create_app
 
 
 @pytest.fixture
-def client():
+def client(monkeypatch):
+    monkeypatch.delenv("APP_USERNAME", raising=False)
+    monkeypatch.delenv("APP_PASSWORD", raising=False)
+    app = create_app()
+    app.config["TESTING"] = True
+    with app.test_client() as c:
+        yield c
+
+
+@pytest.fixture
+def gated_client(monkeypatch):
+    monkeypatch.setenv("APP_USERNAME", "alice")
+    monkeypatch.setenv("APP_PASSWORD", "s3cret")
     app = create_app()
     app.config["TESTING"] = True
     with app.test_client() as c:
@@ -121,6 +133,31 @@ def test_api_meters_requires_login(client):
     response = client.get("/api/meters")
     assert response.status_code == 401
     assert response.json == {"error": "not logged in"}
+
+
+def test_basic_auth_required_when_env_vars_set(gated_client):
+    response = gated_client.get("/login")
+    assert response.status_code == 401
+    assert response.headers["WWW-Authenticate"].startswith("Basic")
+
+
+def test_basic_auth_rejects_wrong_password(gated_client):
+    from base64 import b64encode
+
+    bad = b64encode(b"alice:wrong").decode()
+    response = gated_client.get("/login", headers={"Authorization": f"Basic {bad}"})
+    assert response.status_code == 401
+
+
+def test_basic_auth_accepts_correct_credentials(gated_client):
+    from base64 import b64encode
+
+    good = b64encode(b"alice:s3cret").decode()
+    response = gated_client.get(
+        "/login", headers={"Authorization": f"Basic {good}"}
+    )
+    assert response.status_code == 200
+    assert b"API key" in response.data
 
 
 def test_full_flow_login_then_consumption(client):

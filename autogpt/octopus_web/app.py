@@ -16,6 +16,7 @@ from typing import Optional
 import requests
 from flask import (
     Flask,
+    Response,
     abort,
     jsonify,
     redirect,
@@ -107,6 +108,14 @@ def _fetch_consumption(
     raise OctopusEnergyError(f"Unknown fuel type: {fuel}")
 
 
+def _basic_auth_challenge() -> Response:
+    return Response(
+        "Authentication required.\n",
+        status=401,
+        headers={"WWW-Authenticate": 'Basic realm="Octopus Energy Viewer"'},
+    )
+
+
 def create_app() -> Flask:
     app = Flask(__name__)
     app.config["SECRET_KEY"] = os.getenv("FLASK_SECRET_KEY") or secrets.token_hex(32)
@@ -114,6 +123,24 @@ def create_app() -> Flask:
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
     )
+
+    app_username = os.getenv("APP_USERNAME")
+    app_password = os.getenv("APP_PASSWORD")
+    basic_auth_enabled = bool(app_username and app_password)
+
+    @app.before_request
+    def _require_basic_auth():
+        if not basic_auth_enabled:
+            return None
+        auth = request.authorization
+        if (
+            auth is None
+            or auth.type != "basic"
+            or not secrets.compare_digest(auth.username or "", app_username)
+            or not secrets.compare_digest(auth.password or "", app_password)
+        ):
+            return _basic_auth_challenge()
+        return None
 
     @app.route("/")
     def index():

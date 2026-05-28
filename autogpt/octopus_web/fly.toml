@@ -1,0 +1,29 @@
+# Fly.io config for the Octopus Energy viewer.
+# Run `flyctl launch --no-deploy --copy-config` from the repo root to register
+# the app, then set secrets and deploy:
+#
+#   flyctl secrets set \
+#     APP_USERNAME=you \
+#     APP_PASSWORD=$(openssl rand -base64 24) \
+#     FLASK_SECRET_KEY=$(openssl rand -hex 32)
+#   flyctl deploy
+
+app = "octopus-energy-viewer"          # <-- change to your own unique app name
+primary_region = "lhr"                 # London; pick a region close to you
+
+[build]
+  dockerfile = "autogpt/octopus_web/Dockerfile"
+
+[env]
+  PORT = "8080"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"          # scale to zero when idle (free tier)
+  auto_start_machines = true
+  min_machines_running = 0
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"
