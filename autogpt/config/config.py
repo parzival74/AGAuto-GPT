@@ -62,6 +62,9 @@ class Config(metaclass=Singleton):
         self.github_api_key = os.getenv("GITHUB_API_KEY")
         self.github_username = os.getenv("GITHUB_USERNAME")
 
+        self.octopus_api_key = os.getenv("OCTOPUS_API_KEY")
+        self.octopus_account_number = os.getenv("OCTOPUS_ACCOUNT_NUMBER")
+
         self.google_api_key = os.getenv("GOOGLE_API_KEY")
         self.custom_search_engine_id = os.getenv("CUSTOM_SEARCH_ENGINE_ID")
 
